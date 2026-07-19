@@ -1,0 +1,12 @@
+.heart-particle {
+    position: absolute;
+    color: #ff69b4;
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 999;
+    animation: floatUp 1.5s ease-out forwards;
+}
+@keyframes floatUp {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+    100% { transform: translate(-50%, -150%) scale(1.5); opacity: 0; }
+}

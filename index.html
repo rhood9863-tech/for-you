@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Favorite Person ✨</title>
+    <style>
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background: radial-gradient(circle at center, #0c0c20 0%, #050510 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .page {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            text-align: center;
+            color: white;
+            width: 90%;
+            max-width: 800px;
+            transition: opacity 1.2s ease, transform 1.2s ease;
+            pointer-events: none;
+        }
+        .hidden {
+            opacity: 0;
+            transform: translate(-50%, -45%) !important;
+            pointer-events: none !important;
+            display: none !important;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 30px rgba(255, 105, 180, 0.9), 0 0 10px rgba(255, 255, 255, 0.5);
+            font-weight: 300;
+        }
+        @media(min-width: 768px) {
+            h1 { font-size: 3.8rem; letter-spacing: 2px; }
+        }
+        p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        @media(min-width: 768px) {
+            p { font-size: 1.6rem; margin-bottom: 40px; }
+        }
+        .instruction-text {
+            position: relative;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #ffb6c1;
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.8);
+            animation: gentle-glow 2s ease-in-out infinite alternate;
+            padding: 0 15px;
+            transition: opacity 0.8s ease;
+        }
+        @media(min-width: 768px) {
+            .instruction-text { font-size: 1.8rem; margin-top: 50px; }
+        }
+        @keyframes gentle-glow {
+            from { opacity: 0.6; }
+            to { opacity: 1; }
+        }
+        button {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.6);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+            pointer-events: auto;
+            max-width: 100%;
+        }
+        @media(min-width: 768px) {
+            button { padding: 20px 45px; font-size: 1.4rem; }
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(255, 105, 180, 0.9);
+        }
+        
+        #page2-content {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 1200px;
+            z-index: 3;
+            text-align: center;
+            padding-bottom: 150px;
+            box-sizing: border-box;
+        }
+        .reels-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin-top: 30px;
+            padding: 0 20px;
+            pointer-events: auto;
+        }
+        @media(min-width: 768px) {
+            .reels-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 50px 30px;
+                margin-top: 50px;
+            }
+        }
+        .reel-card-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease, margin 0.5s ease;
+        }
+        .reel-card-wrapper.closed-card {
+            opacity: 0;
+            transform: scale(0.7) translateY(-30px);
+            pointer-events: none !important;
+            max-height: 0 !important;
+            margin: 0 !important;
+            overflow: hidden;
+        }
+        .reel-card {
+            background: white;
+            padding: 10px 10px 16px 10px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transform: rotate(var(--r));
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+            cursor: pointer;
+            z-index: 5;
+            width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media(max-width: 767px) {
+            .reel-card { transform: rotate(calc(var(--r) * 0.4)); }
+        }
+        .reel-card:hover {
+            transform: rotate(0deg) scale(1.04);
+            box-shadow: 0 25px 50px rgba(255, 105, 180, 0.35);
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+        }
+        @media(min-width: 768px) {
+            .video-container { height: 380px; }
+        }
+        .reel-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            color: rgba(255,255,255,0.8);
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        .reel-card.playing .play-overlay {
+            opacity: 0;
+        }
+        
+        .clip-dismiss-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .clip-dismiss-btn:hover {
+            background: rgba(255, 20, 147, 0.9);
+            transform: scale(1.1);
+        }
+        
+        .reel-caption {
+            color: #333;
+            font-family: Georgia, serif;
+            font-style: italic;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .note-slip {
+            position: relative;
+            width: 92%;
+            padding: 0px 15px;
+            max-height: 0;
+            overflow: hidden;
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+            transition: max-height 1.2s cubic-bezier(0.19, 1, 0.22, 1), padding 1.2s ease;
+            z-index: 4;
+            margin-top: -10px;
+            box-sizing: border-box;
+        }
+        .note-slip.open {
+            max-height: 200px;
+            padding: 35px 15px 20px 15px;
+        }
+        .note-slip p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0;
+            font-family: Georgia, serif;
+            text-shadow: none;
+        }
+        .panel-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 14px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s, transform 0.2s;
+            font-weight: bold;
+            padding: 5px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .panel-close-btn:hover {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .var-rose { background: linear-gradient(135deg, #fff0f5, #ffe4e1); color: #c71585; border: 1px solid rgba(255, 105, 180, 0.3); border-top: none; }
+        .var-gold { background: linear-gradient(135deg, #fffdf0, #fdf5e6); color: #b8860b; border: 1px solid rgba(218, 165, 32, 0.3); border-top: none; }
+        .var-lavender { background: linear-gradient(135deg, #f8f8ff, #e6e6fa); color: #4b0082; border: 1px solid rgba(147, 112, 219, 0.3); border-top: none; }
+        .var-mint { background: linear-gradient(135deg, #f5fffa, #e0ffff); color: #008080; border: 1px solid rgba(0, 128, 128, 0.2); border-top: none; }
+        .var-sunset { background: linear-gradient(135deg, #fff5ee, #ffe4b5); color: #d2691e; border: 1px solid rgba(255, 140, 0, 0.2); border-top: none; }
+        .var-glow { background: #ffffff; color: #ff1493; border: 1px solid rgba(255, 20, 147, 0.4); border-top: none; box-shadow: 0 0 20px rgba(255, 20, 147, 0.2); }
+
+        /* Grand Finale Showcase Box Style */
+        .grand-finale-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+            border: 1px solid rgba(255, 105, 180, 0.4);
+            border-radius: 24px;
+            padding: 40px 25px;
+            width: 85%;
+            max-width: 500px;
+            margin: 40px auto 0 auto;
+            box-shadow: 0 20px 50px rgba(255, 105, 180, 0.25);
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+            transition: opacity 1.2s cubic-bezier(0.19, 1, 0.22, 1), transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+            pointer-events: none;
+            display: none;
+        }
+        .grand-finale-card.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+        .grand-finale-card h3 {
+            color: #d11a5b;
+            font-family: Georgia, serif;
+            font-size: 1.8rem;
+            margin: 0 0 15px 0;
+        }
+        .grand-finale-card p {
+            color: #4a4a4a;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            font-family: Georgia, serif;
+            font-style: italic;
+            text-shadow: none;
+            margin: 0 0 25px 0;
+        }
+        .finale-close-btn {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .finale-close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.6);
+        }
+
+        #letter-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            z-index: 10;
+            background: rgba(253, 247, 247, 0.98);
+            color: #2c2c2c;
+            padding: 30px 20px;
+            border-radius: 24px;
+            width: 85%;
+            max-width: 650px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 40px rgba(255,105,180,0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+            text-align: center;
+            border: 1px solid rgba(255, 192, 203, 0.5);
+            max-height: 85vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        @media(min-width: 768px) {
+            #letter-modal { padding: 50px; }
+        }
+        #letter-modal.open { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+        #letter-modal h2 { color: #c71585; margin-top: 0; font-family: Georgia, serif; font-size: 1.6rem; margin-bottom: 15px; }
+        @media(min-width: 768px) {
+            #letter-modal h2 { font-size: 2.2rem; margin-bottom: 25px; }
+        }
+        #letter-modal p { color: #3a3a3a; font-size: 1.05rem; line-height: 1.6; text-shadow: none; font-family: Georgia, serif; font-style: italic; margin-bottom: 15px; }
+        @media(min-width: 768px) {
+            #letter-modal p { font-size: 1.35rem; line-height: 1.8; margin-bottom: 20px; }
+        }
+        .punchline { font-size: 1.15rem !important; font-weight: bold; color: #d11a5b !important; margin-top: 15px; border-top: 1px dashed rgba(255, 105, 180, 0.3); padding-top: 15px; }
+        @media(min-width: 768px) {
+            .punchline { font-size: 1.5rem !important; margin-top: 25px; padding-top: 20px; }
+        }
+        .close-btn { margin-top: 15px; background: #3a3a3a; padding: 12px 30px; font-size: 1rem; box-shadow: none; }
+        @media(min-width: 768px) {
+            .close-btn { margin-top: 25px; font-size: 1.1rem; }
+        }
+        .close-btn:hover { background: #1a1a1a; box-shadow: none; }
+
+        .heart-particle {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 999;
+            transform: translate(-50%, -50%);
+            animation: floatUpAndFade 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        @keyframes floatUpAndFade {
+            0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -140%) scale(1.2) rotate(15deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    
+    <!-- PAGE 1 -->
+    <div id="page1" class="page">
+        <h1>You light up my world</h1>
+        <p>Move your mouse or drag your screen softly to look around...</p>
+        <button id="nextBtn">If you think I love you more than you thought, just click and see what's next ❤️</button>
+    </div>
+
+    <!-- PAGE 2 REELS RENDER DOCK -->
+    <div id="page2-content" class="hidden">
+        <p class="instruction-text" id="main-instruction">✨ Tap each Reel to watch it, then click the floating letter envelope anytime! ✨</p>
+        
+        <div class="reels-grid" id="main-reels-grid">
+            <!-- REEL 1 -->
+            <div class="reel-card-wrapper">
+                <div class="reel-card" style="--r: -3deg;" onclick="handleReelClick(this, ['❤️','✨','💖'], event)">
+                    <button class="clip-dismiss-btn" onclick="dismissCard(this, event)">✕</button>
+                    <div class="video-container">
+                        <video loop src="reel1.mp4" playsinline></video>
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="reel-caption">I am proud of you 🎬</div>
+                </div>
+                <div class="note-slip var-rose">
+                    <span class="panel-close-btn" onclick="closePanel(this, event)">✕</span>
+                    <p style="color:#333;">✨I’m so proud of you, not just for what you do, but for the amazing person you are.  
+<br>❤️Every step you take inspires me more than words can ever say.</p>
+                </div>
+            </div>
+
+            <!-- REEL 2 -->
+            <div class="reel-card-wrapper">
+                <div class="reel-card" style="--r: 2deg;" onclick="handleReelClick(this, ['🌟','✨','💛'], event)">
+                    <button class="clip-dismiss-btn" onclick="dismissCard(this, event)">✕</button>
+                    <div class="video-container">
+                        <video loop src="reel2.mp4" playsinline></video>
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="reel-caption">Love Like Navaan Sandhu Does 🥰</div>
+                </div>
+                <div class="note-slip var-gold">
+                    <span class="panel-close-btn" onclick="closePanel(this, event)">✕</span>
+                    <p style="color:#443;">Teri muskaan vich hi meri duniya basdi hai.<br>jiven chand di roshni raat nu sajdi hai.</p>
+                </div>
+            </div>
+
+            <!-- REEL 3 -->
+            <div class="reel-card-wrapper">
+                <div class="reel-card" style="--r: -1deg;" onclick="handleReelClick(this, ['🌸','🔮','💜'], event)">
+                    <button class="clip-dismiss-btn" onclick="dismissCard(this, event)">✕</button>
+                    <div class="video-container">
+                        <video loop src="reel3.mp4" playsinline></video>
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="reel-caption">Our Support ✨</div>
+                </div>
+                <div class="note-slip var-lavender">
+                    <span class="panel-close-btn" onclick="closePanel(this, event)">✕</span>
+                    <p style="color:#334;">No matter how hectic or stressful a day can get, looking at this changes everything.<br>You are my perfect, calm escape.</p>
+                </div>
+            </div>
+
+            <!-- REEL 4 -->
+            <div class="reel-card-wrapper">
+                <div class="reel-card" style="--r: 3deg;" onclick="handleReelClick(this, ['🍃','🌿','💚'], event)">
+                    <button class="clip-dismiss-btn" onclick="dismissCard(this, event)">✕</button>
+                    <div class="video-container">
+                        <video loop src="reel4.mp4" playsinline></video>
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="reel-caption">Our Destiny 🧭</div>
+                </div>
+                <div class="note-slip var-mint">
+                    <span class="panel-close-btn" onclick="closePanel(this, event)">✕</span>
+                    <p style="color:#244;">Every single small memory shared with you holds so much value to me.<br>I want to make a million more clips just like this one.</p>
+                </div>
+            </div>
+
+            <!-- REEL 5 -->
+            <div class="reel-card-wrapper">
+                <div class="reel-card" style="--r: -2deg;" onclick="handleReelClick(this, ['🌅','🔥','🧡'], event)">
+                    <button class="clip-dismiss-btn" onclick="dismissCard(this, event)">✕</button>
+                    <div class="video-container">
+                        <video loop src="reel5.mp4" playsinline></video>
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="reel-caption">Long Distance Doesn't Matter ⚡</div>
+                </div>
+                <div class="note-slip var-sunset">
+                    <span class="panel-close-btn" onclick="closePanel(this, event)">✕</span>
+                    <p style="color:#433;">You hold a special glow that lights up every space you step into.<br>Never forget how deeply appreciated you are.</p>
+                </div>
+            </div>
+
+            <!-- REEL 6 -->
+            <div class="reel-card-wrapper">
+                <div class="reel-card" style="--r: 1deg;" onclick="handleReelClick(this, ['💎','🦋','💖'], event)">
+                    <button class="clip-dismiss-btn" onclick="dismissCard(this, event)">✕</button>
+                    <div class="video-container">
+                        <video loop src="reel6.mp4" playsinline></video>
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="reel-caption">Forever choice ♾️</div>
+                </div>
+                <div class="note-slip var-glow">
+                    <span class="panel-close-btn" onclick="closePanel(this, event)">✕</span>
+                    <p style="color:#323;">Even if the stars completely stopped glowing tonight, your charm could fix it.<br>I love you infinitely, through every single chapter.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Finale Showcase Box with Close Button -->
+        <div class="grand-finale-card" id="finale-card">
+            <h3>Thank you for being My Love ✨</h3>
+            <p>Every single memory, laugh, and clip is a treasure to me. No matter where we go from here, you remain my favorite chapter. Forever to go. ♾️</p>
+            <button class="finale-close-btn" onclick="dismissFinaleCard(event)">Look Around More ❤️</button>
+        </div>
+    </div>
+
+    <!-- THE MAIN LOVE NOTE MODAL -->
+    <div id="letter-modal">
+        <h2>To My Absolute Favorite Person ❤️</h2>
+        <p>
+            Take a deep, gentle breath and let go of everything else right now. I built this small universe just to remind you of how breathtakingly strong and wonderful you are. 
+        </p>
+        <p>
+            No matter how heavy a day feels, your resilience inspires me, and your presence anchors me. You hold a light inside you that softens even the hardest days, and you are so immensely important to my life.
+        </p>
+        <p class="punchline">
+            "Even if the stars completely stopped glowing tonight, your smile alone could jumpstart the whole universe." 😊
+        </p>
+        <button class="close-btn" id="closeModal">Close with Love</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 6.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfff0f5, 0.95);
+        dirLight.position.set(5, 8, 5);
+        scene.add(dirLight);
+
+        const raycaster = new THREE.Raycaster();
+        const mouseClick = new THREE.Vector2();
+
+        const starGeometry = new THREE.BufferGeometry();
+        const starVertices = [];
+        for (let i = 0; i < 1000; i++) {
+            starVertices.push((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18);
+        }
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+        const starMaterial = new THREE.PointsMaterial({ color: 0xffb6c1, size: 0.05, transparent: true, opacity: 0.75 });
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+
+        const pandaGroup = new THREE.Group();
+        pandaGroup.scale.set(1.25, 1.25, 1.25); 
+        
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+        const blackMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.6 });
+
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.9, 32, 32), whiteMat);
+        body.position.y = -0.7;
+        body.scale.set(1, 1.05, 1);
+        
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.65, 32, 32), whiteMat);
+        head.position.y = 0.4;
+        pandaGroup.add(body, head);
+
+        const earGeo = new THREE.SphereGeometry(0.2, 16, 16);
+        const leftEar = new THREE.Mesh(earGeo, blackMat);
+        leftEar.position.set(-0.5, 0.8, -0.1);
+        const rightEar = leftEar.clone();
+        rightEar.position.x = 0.5;
+        pandaGroup.add(leftEar, rightEar);
+
+        const patchGeo = new THREE.SphereGeometry(0.12, 16, 16);
+        const leftPatch = new THREE.Mesh(patchGeo, blackMat);
+        leftPatch.position.set(-0.2, 0.45, 0.52);
+        leftPatch.scale.set(1, 1.3, 0.5);
+        leftPatch.rotation.z = 0.2;
+        
+        const rightPatch = leftPatch.clone();
+        rightPatch.position.x = 0.2;
+        rightPatch.rotation.z = -0.2;
+
+        const eyeBallGeo = new THREE.SphereGeometry(0.045, 8, 8);
+        const leftEye = new THREE.Mesh(eyeBallGeo, whiteMat);
+        leftEye.position.set(-0.2, 0.45, 0.58);
+        const rightEye = leftEye.clone();
+        rightEye.position.x = 0.2;
+        pandaGroup.add(leftPatch, rightPatch, leftEye, rightEye);
+
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), whiteMat);
+        snout.position.set(0, 0.3, 0.55);
+        snout.scale.set(1.2, 0.8, 0.8);
+        
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), blackMat);
+        nose.position.set(0, 0.32, 0.68);
+        pandaGroup.add(snout, nose);
+
+        const armGeo = new THREE.SphereGeometry(0.24, 16, 16);
+        const leftArm = new THREE.Mesh(armGeo, blackMat);
+        leftArm.position.set(-0.85, -0.4, 0.1);
+        const rightArm = leftArm.clone();
+        rightArm.position.x = 0.85;
+
+        const legGeo = new THREE.SphereGeometry(0.3, 16, 16);
+        const leftLeg = new THREE.Mesh(legGeo, blackMat);
+        leftLeg.position.set(-0.55, -1.3, 0.2);
+        const rightLeg = leftLeg.clone();
+        rightLeg.position.x = 0.55;
+        
+        pandaGroup.add(leftArm, rightArm, leftLeg, rightLeg);
+        scene.add(pandaGroup);
+
+        const page2Group = new THREE.Group();
+
+        const bouquetGroup = new THREE.Group();
+        bouquetGroup.scale.set(1.1, 1.1, 1.1); 
+        
+        const stemCone = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.7, 16), new THREE.MeshStandardMaterial({color: 0xcdaa7d, roughness: 0.85}));
+        stemCone.position.set(0, -0.3, 0.8);
+        stemCone.rotation.x = 0.25;
+        bouquetGroup.add(stemCone);
+
+        const flowerColors = [0xff007f, 0xff69b4, 0xff1493, 0xda70d6, 0xffb6c1];
+        for(let i = 0; i < 9; i++) {
+            const flGeo = new THREE.SphereGeometry(0.15, 16, 16);
+            const flMat = new THREE.MeshStandardMaterial({color: flowerColors[i % flowerColors.length], roughness: 0.4});
+            const flower = new THREE.Mesh(flGeo, flMat);
+            flower.position.set(
+                (Math.random() - 0.5) * 0.45,
+                -0.05 + (Math.random() * 0.25),
+                0.85 + (Math.random() - 0.5) * 0.25
+            );
+            bouquetGroup.add(flower);
+        }
+        page2Group.add(bouquetGroup);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'rgba(219, 112, 147, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(10, 10, 492, 170, 35);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(256, 180);
+        ctx.lineTo(235, 225);
+        ctx.lineTo(277, 180);
+        ctx.fill();
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('I love you so much! ❤️', 256, 75);
+        ctx.font = 'italic 24px sans-serif';
+        ctx.fillText('This is for you...', 256, 125);
+
+        const bubbleTexture = new THREE.CanvasTexture(canvas);
+        const bubbleMat = new THREE.SpriteMaterial({ map: bubbleTexture, transparent: true });
+        const bubbleSprite = new THREE.Sprite(bubbleMat);
+        bubbleSprite.position.set(0, 2.3, 0);
+        bubbleSprite.scale.set(2.8, 1.4, 1);
+        page2Group.add(bubbleSprite);
+
+        const envelopeGroup = new THREE.Group();
+        envelopeGroup.position.set(0, -1.1, 1.7);
+        envelopeGroup.scale.set(1.3, 1.3, 1.3); 
+        
+        const basePaper = new THREE.Mesh(
+            new THREE.BoxGeometry(0.75, 0.48, 0.06),
+            new THREE.MeshStandardMaterial({ color: 0xfff0f5, roughness: 0.4, metalness: 0.1 }) 
+        );
+        
+        const heartSeal = new THREE.Mesh(
+            new THREE.SphereGeometry(0.08, 16, 16),
+            new THREE.MeshStandardMaterial({ color: 0xb22222, roughness: 0.3 })
+        );
+        heartSeal.position.z = 0.045;
+        heartSeal.scale.set(1, 1, 0.4);
+        envelopeGroup.add(basePaper, heartSeal);
+        page2Group.add(envelopeGroup);
+
+        page2Group.position.y = -12; 
+        scene.add(page2Group);
+
+        function adaptLayout() {
+            if(window.innerWidth < 768) {
+                camera.position.set(0, 0, 7.5);
+                pandaGroup.scale.set(1.0, 1.0, 1.0);
+                page2Group.scale.set(0.9, 0.9, 0.9);
+            } else {
+                camera.position.set(0, 0, 6.5);
+                pandaGroup.scale.set(1.25, 1.25, 1.25);
+                page2Group.scale.set(1.0, 1.0, 1.0);
+            }
+        }
+        adaptLayout();
+
+        let mouseX = 0, mouseY = 0;
+        function handleMove(x, y) {
+            mouseX = (x / window.innerWidth) - 0.5;
+            mouseY = (y / window.innerHeight) - 0.5;
+        }
+        document.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+        document.addEventListener('touchmove', (e) => {
+            if(e.touches.length > 0) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, {passive: true});
+
+        const nextBtn = document.getElementById('nextBtn');
+        const page1 = document.getElementById('page1');
+        const page2Content = document.getElementById('page2-content');
+        const modal = document.getElementById('letter-modal');
+        const closeModal = document.getElementById('closeModal');
+
+        let onPage2 = false;
+
+        nextBtn.addEventListener('click', () => {
+            page1.classList.add('hidden');
+            onPage2 = true;
+            setTimeout(() => {
+                page2Content.classList.remove('hidden');
+                if(window.innerWidth < 768) {
+                    pandaGroup.position.y = -1.8;
+                    page2Group.position.y = -1.2;
+                }
+            }, 1200);
+        });
+
+        function checkLetterClick(clientX, clientY) {
+            if (!onPage2) return;
+            if (modal.classList.contains('open')) return;
+
+            mouseClick.x = (clientX / window.innerWidth) * 2 - 1;
+            mouseClick.y = -(clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouseClick, camera);
+            const intersects = raycaster.intersectObjects(envelopeGroup.children);
+
+            if (intersects.length > 0) {
+                modal.classList.add('open');
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.closest('#page2-content') || e.target.closest('#letter-modal')) return;
+            checkLetterClick(e.clientX, e.clientY);
+        });
+
+        closeModal.addEventListener('click', (e) => {
+            e.stopPropagation();
+            modal.classList.remove('open');
+        });
+
+        function handleReelClick(cardElement, customParticles, event) {
+            if (event.target.closest('.clip-dismiss-btn')) return;
+
+            const video = cardElement.querySelector('video');
+            const wrapper = cardElement.parentElement;
+            const slip = wrapper.querySelector('.note-slip');
+            
+            if (video.paused) {
+                document.querySelectorAll('.reel-card video').forEach(v => {
+                    v.pause();
+                    v.closest('.reel-card').classList.remove('playing');
+                });
+                
+                video.play();
+                cardElement.classList.add('playing');
+            } else {
+                video.pause();
+                cardElement.classList.remove('playing');
+            }
+
+            slip.classList.add('open');
+
+            const clickX = event.clientX || (event.touches && event.touches[0].clientX);
+            const clickY = event.clientY || (event.touches && event.touches[0].clientY);
+            if(clickX && clickY) triggerCustomShower(clickX, clickY, customParticles);
+        }
+
+        function dismissCard(buttonElement, event) {
+            event.stopPropagation();
+            const wrapper = buttonElement.closest('.reel-card-wrapper');
+            const video = wrapper.querySelector('video');
+            if(video) video.pause();
+            
+            wrapper.classList.add('closed-card');
+            
+            setTimeout(() => {
+                const totalCards = document.querySelectorAll('.reel-card-wrapper');
+                const closedCards = document.querySelectorAll('.reel-card-wrapper.closed-card');
+                
+                if (totalCards.length === closedCards.length) {
+                    executeGrandFinale();
+                }
+            }, 550);
+        }
+
+        function executeGrandFinale() {
+            document.getElementById('main-instruction').style.opacity = '0';
+            
+            const viewW = window.innerWidth;
+            const viewH = window.innerHeight;
+            for(let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    triggerGlobalHeart(Math.random() * viewW, Math.random() * (viewH * 0.7) + (viewH * 0.15));
+                }, i * 60);
+            }
+            
+            const finalCard = document.getElementById('finale-card');
+            finalCard.classList.add('show');
+        }
+
+        // New function to clear the finale card so she can interact with the letter
+        function dismissFinaleCard(event) {
+            event.stopPropagation();
+            const finalCard = document.getElementById('finale-card');
+            
+            // Fade out animations
+            finalCard.style.opacity = '0';
+            finalCard.style.transform = 'scale(0.8) translateY(-20px)';
+            
+            setTimeout(() => {
+                finalCard.classList.remove('show');
+                // Bring back the instructions dynamically to prompt her to check out the floating paper box
+                const instruction = document.getElementById('main-instruction');
+                instruction.innerHTML = "✨ Touch the floating letter box down by the panda to unlock your note! ✨";
+                instruction.style.opacity = '1';
+            }, 1200);
+        }
+
+        function closePanel(closeButtonElement, event) {
+            event.stopPropagation(); 
+            const slip = closeButtonElement.parentElement;
+            slip.classList.remove('open');
+        }
+
+        function triggerCustomShower(x, y, particlePool) {
+            for(let i = 0; i < 5; i++) {
+                const p = document.createElement('div');
+                p.className = 'heart-particle';
+                p.innerHTML = particlePool[Math.floor(Math.random() * particlePool.length)];
+                p.style.left = x + (Math.random() * 40 - 20) + 'px';
+                p.style.top = y + (Math.random() * 40 - 20) + 'px';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1200);
+            }
+        }
+
+        function triggerGlobalHeart(clientX, clientY) {
+            if (modal.classList.contains('open')) return;
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            const pool = ['❤️', '✨', '💖', '🌸', '💫'];
+            heart.innerHTML = pool[Math.floor(Math.random() * pool.length)];
+            heart.style.left = clientX + 'px';
+            heart.style.top = clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1200);
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.id === 'nextBtn' || e.target.closest('.reel-card') || e.target.closest('.note-slip') || e.target.closest('#finale-card')) return;
+            triggerGlobalHeart(e.clientX, e.clientY);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.0006; 
+            stars.rotation.y += 0.0004;
+
+            pandaGroup.rotation.y += (mouseX * 0.35 - pandaGroup.rotation.y) * 0.05;
+            pandaGroup.rotation.x += (mouseY * 0.15 - pandaGroup.rotation.x) * 0.05;
+
+            if (!onPage2) {
+                pandaGroup.position.y = -0.3 + Math.sin(time * 2) * 0.06;
+            } else {
+                const targetPandaY = (window.innerWidth < 768) ? -1.8 : -0.75;
+                const targetGroupY = (window.innerWidth < 768) ? -1.2 : 0;
+                
+                page2Group.position.y += (targetGroupY - page2Group.position.y) * 0.04;
+                pandaGroup.position.y += (targetPandaY - pandaGroup.position.y) * 0.04;
+
+                envelopeGroup.position.y = ((window.innerWidth < 768) ? -1.3 : -0.9) + Math.sin(time * 2.5) * 0.04;
+                envelopeGroup.rotation.y = Math.sin(time * 1.5) * 0.12;
+                envelopeGroup.rotation.z = Math.cos(time * 1.2) * 0.03;
+                
+                bouquetGroup.position.y = Math.sin(time * 1.8) * 0.02;
+                bubbleSprite.position.y = ((window.innerWidth < 768) ? 2.0 : 2.3) + Math.sin(time * 1.4) * 0.03;
+            }
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            adaptLayout();
+        });
+    </script>
+</body>
+</html>
